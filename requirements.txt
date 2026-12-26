@@ -1,0 +1,5 @@
+torch
+torchvision
+easyocr
+fastapi
+uvicorn

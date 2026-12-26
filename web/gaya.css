@@ -1,0 +1,119 @@
+/* Biru dari kartu KTP, merah dari latar pasfoto, garis guilloche dari kertas kartu identitas.
+   Judul: Familjen Grotesk. Isian: Atkinson Hyperlegible, karena 0/O dan 1/I/l mudah dibedakan. */
+@font-face { font-family: Atkinson; src: url(atkinson-hyperlegible-latin-400-normal.woff2); font-weight: 400; font-display: swap }
+@font-face { font-family: Atkinson; src: url(atkinson-hyperlegible-latin-700-normal.woff2); font-weight: 700; font-display: swap }
+@font-face { font-family: Familjen; src: url(familjen-grotesk-latin-700-normal.woff2); font-weight: 700; font-display: swap }
+:root {
+  color-scheme: dark;
+  --latar: light-dark(#eaf4f8, #081a26);
+  --panggung: light-dark(#d5e8f0, #0f2838);
+  --isian: light-dark(#ffffff, #11303f);
+  --garis: light-dark(#7299ac, #44697d);
+  --tinta: light-dark(#0f2a39, #f0f7fa);
+  --redup: light-dark(#3c596a, #a8c4d2);
+  --biru: light-dark(#0b6a90, #8fd0ec);
+  --merah: #c4262f;
+  --awas: light-dark(#a51d27, #ffa6a6);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; min-height: 100vh; background: var(--latar); color: var(--tinta); font: 1.0625rem/1.5 Atkinson, system-ui, sans-serif; overflow-x: clip }
+header, main { max-width: 82rem; margin: auto; padding-inline: clamp(1rem, 4vw, 3rem) }
+header { display: flex; justify-content: space-between; align-items: center; padding-block: 1rem }
+header strong { font: 700 1.35rem Familjen, sans-serif }
+button { font: inherit; color: inherit; cursor: pointer; min-height: 3rem; border-radius: .4rem }
+:focus-visible { outline: 3px solid var(--biru); outline-offset: 3px }
+.tautan { background: none; border: 0; padding: 0 .25rem; text-decoration: underline; text-underline-offset: .2em }
+.utama, .biasa { padding: 0 1.5rem; font-weight: 700 }
+.utama { background: var(--merah); color: #fff; border: 0 }
+.utama:hover { background: #a51d27 }
+.biasa { background: none; border: 1px solid var(--garis) }
+.biasa:hover { border-color: var(--biru); color: var(--biru) }
+button:disabled, button:disabled:hover { background: var(--panggung); color: var(--redup); border: 1px solid var(--garis); cursor: default }
+.aksi { display: flex; flex-wrap: wrap; gap: .75rem }
+
+/* Halaman awal */
+#awal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; min-height: calc(100vh - 9rem) }
+h1 { font: 700 clamp(2.9rem, 6.4vw, 5.6rem)/.98 Familjen, sans-serif; letter-spacing: -.035em; margin: 0 0 1.5rem }
+h1 span { color: var(--biru) }
+.ajakan p { max-width: 30rem; margin: 0 0 .75rem; color: var(--redup) }
+.ajakan .aksi { margin-top: 2rem }
+.galat { margin: 1.25rem 0 0; color: var(--awas); font-weight: 700 }
+#hasil .galat { margin: 0 0 .9rem } #hasil:focus { outline: none }
+.panggung { position: relative; isolation: isolate; aspect-ratio: 1 / .86; border-radius: 1.25rem; background: var(--panggung); display: grid; place-items: center; overflow: clip; cursor: pointer }
+.panggung::before { content: ""; position: absolute; inset: -14%; z-index: -1; background: url(guilloche.svg) center / contain no-repeat; opacity: .5 }
+#status { position: absolute; inset: auto 0 1.1rem; margin: 0; padding: 0 1rem; text-align: center; font-weight: 700 }
+.panggung.siap { outline: 4px solid var(--merah); outline-offset: 6px }
+.panggung.kerja { cursor: progress }
+#intip { max-width: 88%; max-height: 76%; margin-bottom: 2.5rem; border-radius: .6rem }
+
+/* Peragaan sekali jalan: kartu terbalik, dibidik, diputar tegak, lalu dipindai */
+.peraga { width: 76%; container-type: inline-size; margin-bottom: 2rem }
+.putaran { position: relative; animation: putar 3.6s cubic-bezier(.6, 0, .15, 1) both }
+.kartu { position: relative; overflow: clip; aspect-ratio: 856 / 540; padding: 4.5cqw; background: #b5dcec; color: #14303f; border-radius: 3.4cqw; font-size: 3.7cqw; line-height: 1.5; box-shadow: 0 5cqw 9cqw -4cqw rgb(0 0 0 / .55) }  /* bayangan: kartu terangkat dari panggung */
+.kartu b { display: block; text-align: center; margin-bottom: 1.5cqw }
+.kartu dl { display: grid; grid-template-columns: 19cqw 1fr; margin: 0 }
+.kartu dd { margin: 0; font-weight: 700; animation: muncul .3s both }
+.kartu dd:nth-of-type(1) { animation-delay: 2.7s } .kartu dd:nth-of-type(2) { animation-delay: 2.85s } .kartu dd:nth-of-type(3) { animation-delay: 3s }
+.kartu dd:nth-of-type(4) { animation-delay: 3.15s } .kartu dd:nth-of-type(5) { animation-delay: 3.3s } .kartu dd:nth-of-type(6) { animation-delay: 3.45s }
+.kartu i { position: absolute; right: 5cqw; bottom: 9cqw; width: 21cqw; aspect-ratio: 3 / 4; display: grid; place-items: center; text-align: center; background: var(--merah); color: #fff; font: 700 3.2cqw/1.2 Atkinson }
+.siku { position: absolute; inset: -4cqw; animation: bidik 3.6s both;
+  --s: 3px; --p: 9cqw; --w: var(--biru);
+  background: linear-gradient(var(--w) 0 0) 0 0 / var(--p) var(--s), linear-gradient(var(--w) 0 0) 0 0 / var(--s) var(--p), linear-gradient(var(--w) 0 0) 100% 0 / var(--p) var(--s), linear-gradient(var(--w) 0 0) 100% 0 / var(--s) var(--p),
+    linear-gradient(var(--w) 0 0) 0 100% / var(--p) var(--s), linear-gradient(var(--w) 0 0) 0 100% / var(--s) var(--p), linear-gradient(var(--w) 0 0) 100% 100% / var(--p) var(--s), linear-gradient(var(--w) 0 0) 100% 100% / var(--s) var(--p);
+  background-repeat: no-repeat }
+.pindai { position: absolute; inset: 0; background: linear-gradient(transparent 82%, rgb(196 38 47 / .35) 99%, #c4262f 99%); transform: translateY(-101%) }
+.kartu .pindai { animation: pindai 1.1s 2.5s ease-in-out both }
+#sinar { animation: pindai 1.8s ease-in-out infinite }
+@keyframes putar { 0%, 28% { transform: rotate(-158deg) scale(.7) } 64%, 100% { transform: none } }
+@keyframes bidik { 0% { transform: scale(1.7); opacity: 0 } 24%, 100% { transform: none; opacity: 1 } }
+@keyframes pindai { from { transform: translateY(-101%) } to { transform: translateY(101%) } }
+@keyframes muncul { from { opacity: .12 } }
+
+/* Hasil */
+#hasil { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; padding-block: .5rem 3rem }
+.gambar { position: sticky; top: 1rem }
+.pilihan { display: flex; gap: 1.75rem; margin-bottom: .9rem }
+.pilihan button { background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 0; color: var(--redup) }
+.pilihan [aria-pressed=true] { border-color: var(--merah); color: var(--tinta); font-weight: 700 }
+.layar { position: relative; aspect-ratio: 1284 / 810; background: var(--panggung); border-radius: 1rem; overflow: clip }
+.layar.baca::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 82%, rgb(196 38 47 / .35) 99%, #c4262f 99%); animation: pindai 1.8s ease-in-out infinite }
+#asli, #tepi, #tanda, #gambar { position: absolute; inset: 0; width: 100%; height: 100% }
+#asli { object-fit: contain }
+#lurus { position: absolute; inset: 0; transform-origin: 0 0; backface-visibility: hidden }
+#lurus.pudar { display: none }
+#tepi polygon { fill: none; stroke: var(--merah); stroke-linejoin: round }
+#tanda rect { fill: transparent; stroke: transparent; stroke-width: 4; cursor: pointer }
+#tanda rect:hover, #tanda .pilih { stroke: var(--merah); fill: rgb(196 38 47 / .16) }
+#ket { color: var(--redup); margin: .9rem 0 }
+#pesan p { margin: 0 0 .9rem; padding: .7rem 1rem; background: var(--panggung); border-radius: .5rem }
+#pesan .cocok { border-left: 5px solid var(--biru) }
+#pesan .awas { background: none; border: 2px solid var(--awas) }
+#baris { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1rem }
+.isi { min-width: 0; animation: muncul .35s both }
+.isi.lebar { grid-column: 1 / -1 }
+.isi label { display: block; color: var(--redup); font-size: .95rem }
+.isi input, .isi select { width: 100%; min-height: 2.9rem; font: inherit; font-weight: 700; color: inherit; background: var(--isian); border: 1px solid var(--garis); border-radius: .4rem; padding: 0 .75rem }
+.isi input::placeholder { color: var(--redup); font-weight: 400; opacity: 1 }
+.isi :is(input, select):focus { outline: 3px solid var(--biru); outline-offset: 0 }
+.isi small { display: block; color: var(--awas); font-size: .95rem; line-height: 1.35; margin-top: .25rem; overflow-wrap: anywhere }
+.isi.cek :is(input, select) { border: 2px solid var(--awas) }
+.isi.nik input { font-size: clamp(1.35rem, 2.3vw, 1.9rem); letter-spacing: .05em; min-height: 3.8rem }
+#isian .aksi { margin-top: 1.5rem }
+#kabar { min-height: 1.5em; color: var(--redup) }
+
+@media (max-width: 58rem) {
+  #awal, #hasil { grid-template-columns: minmax(0, 1fr) }
+  #awal { min-height: 0; gap: 2rem; padding-block: 1.5rem 2.5rem }
+  .gambar { position: static }
+}
+@media (max-width: 30rem) {
+  h1 { font-size: clamp(2.6rem, 13.5vw, 4rem) }
+  .isi select { font-size: .95rem; padding: 0 .3rem } #status { font-size: .95rem }
+  #baris { grid-template-columns: 1fr } .isi.nik input { font-size: 1.3rem; letter-spacing: 0 }
+  .ajakan .aksi button { flex: 1 1 100% }
+}
+@media (prefers-reduced-motion: reduce) {
+  .putaran, .siku, .kartu dd, .kartu .pindai, .isi { animation: none }
+  #sinar, .layar.baca::after { animation-duration: 6s }
+}

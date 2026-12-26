@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baca KTP</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<header>
+  <strong>Baca KTP</strong>
+  <button type="button" id="tema" class="tautan">Mode terang</button>
+</header>
+
+<main>
+  <section id="awal" aria-labelledby="judul">
+    <div class="ajakan">
+      <h1 id="judul">Foto miring?<br><span>Tetap terbaca.</span></h1>
+      <p>Kartunya dicari, diputar sampai tegak, lalu 16 isiannya terisi dan bisa kamu betulkan.</p>
+      <p>Foto dibaca di komputer ini dan tidak disimpan.</p>
+      <div class="aksi">
+        <button type="button" class="utama" id="pilih">Pilih foto KTP</button>
+        <button type="button" class="biasa" id="contoh">Coba kartu contoh</button>
+      </div>
+      <p class="galat" id="galat" role="alert" hidden></p>
+    </div>
+
+    <!-- Panggung: peragaan kartu, sekaligus tempat menaruh foto dan melihat proses baca. -->
+    <div class="panggung" id="taruh">
+      <div class="peraga" id="peraga" aria-hidden="true">
+        <div class="putaran">
+          <div class="kartu">
+            <b>KARTU CONTOH</b>
+            <dl><dt>NIK</dt><dd>0000000101900001</dd><dt>Nama</dt><dd>WARGA CONTOH</dd><dt>Tgl Lahir</dt><dd>01-01-1990</dd><dt>Alamat</dt><dd>JL. CONTOH NO. 12</dd><dt>Agama</dt><dd>ISLAM</dd><dt>Pekerjaan</dt><dd>PELAJAR</dd></dl>
+            <i>FOTO<br>CONTOH</i>
+            <span class="pindai"></span>
+          </div>
+          <span class="siku"></span>
+        </div>
+      </div>
+      <img id="intip" alt="Foto yang sedang dibaca" hidden>
+      <span class="pindai" id="sinar" hidden></span>
+      <p id="status" aria-live="polite">Taruh foto di sini, atau tempel dengan Ctrl+V</p>
+    </div>
+    <input type="file" id="berkas" accept="image/jpeg,image/png,image/webp" hidden>
+  </section>
+
+  <section id="hasil" tabindex="-1" hidden aria-label="Hasil bacaan">
+    <div class="gambar">
+      <div class="pilihan" role="group" aria-label="Gambar yang ditampilkan">
+        <button type="button" id="lihat-lurus" aria-pressed="true">Yang dibaca OCR</button>
+        <button type="button" id="lihat-asli" aria-pressed="false">Foto asli</button>
+      </div>
+      <div class="layar" id="layar">
+        <img id="asli" alt="Foto asli dengan tepi kartu ditandai">
+        <svg id="tepi" aria-hidden="true"></svg>
+        <div id="lurus"><img id="gambar" alt="Kartu yang sudah diluruskan"><svg id="tanda" aria-hidden="true"></svg></div>
+      </div>
+      <p id="ket"></p>
+      <button type="button" class="biasa" id="balik">Masih terbalik, putar 180°</button>
+    </div>
+    <form id="isian" autocomplete="off">
+      <p class="galat" id="galat2" role="alert" hidden></p>
+      <div id="pesan" role="status"></div>
+      <div id="baris"></div>
+      <div class="aksi">
+        <button type="submit" class="utama">Salin semua</button>
+        <button type="button" class="biasa" id="csv">Unduh CSV</button>
+        <button type="button" class="biasa" id="ulang">Baca foto lain</button>
+      </div>
+      <p id="kabar" role="status"></p>
+    </form>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
