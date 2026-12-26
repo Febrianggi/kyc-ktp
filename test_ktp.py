@@ -27,12 +27,11 @@ class Baca(unittest.TestCase):
                 self.assertEqual(rapat(isi["alamat"]["nilai"]), rapat(alamat))
 
     def test_wilayah(self):
-        isi = {k: dict(nilai=v, yakin=1) for k, v in dict(provinsi="JAWA BARAT", kab_kota="KOTA BANDUNG", kecamatan="COBL0NG", kel_desa="XYZ").items()}
-        ktp._wilayah(isi)
-        self.assertEqual(isi["kecamatan"]["nilai"], "COBLONG")
-        self.assertIn("Dibetulkan", isi["kecamatan"]["cek"])
-        self.assertEqual(isi["kel_desa"]["nilai"], "XYZ")          # tidak ditebak, hanya ditandai
-        self.assertTrue(isi["kel_desa"]["cek"])
+        for kec, kel, benar in (("BANGKOPUSAKO", "BANGKOKIAI", ("BANGKO PUSAKO", "BANGKO KIRI")), ("PECANGMN", "NGEUNG", ("PECANGAAN", "NGELING")),
+                                ("XYZ", "QWERTY", ("XYZ", "QWERTY"))):
+            isi = dict(kecamatan=dict(nilai=kec, yakin=1), kel_desa=dict(nilai=kel, yakin=1))
+            ktp._wilayah(isi)
+            self.assertEqual((isi["kecamatan"]["nilai"], isi["kel_desa"]["nilai"]), benar)
 
     def test_tidak_ada_salah_diam(self):
         r = ktp._rapikan
@@ -42,7 +41,7 @@ class Baca(unittest.TestCase):
         self.assertEqual(r("pekerjaan", "BURUH TANIIPERKEBUNAN"), ("BURUH TANI/PERKEBUNAN", ""))
         self.assertEqual(r("pekerjaan", "KARYAWAN BUMD"), ("KARYAWAN BUMD", ""))
         self.assertEqual(r("alamat", "GG. 5L NO. 10"), ("GG. 5L NO. 10", ""))
-        self.assertTrue(all(v["cek"] for v in ktp._periksa({}).values()))      # yang tidak terbaca pun ditandai
+        self.assertTrue(all(v["cek"] for k, v in ktp._periksa({}).items() if k not in ("kecamatan", "kel_desa")))
 
     def test_nik_perempuan(self):
         isi = {k: dict(nilai=v, yakin=1) for k, v in

@@ -102,8 +102,10 @@ function matriks(w, h, [[x0, y0], [x1, y1], [x2, y2], [x3, y3]]) {
 
 function pesan() {
   const p = [], kecil = hasil.lebar < hasil.lebar_min;
-  if (hasil.terbaca < 3) p.push(['awas', 'Tulisan di kartu tidak terbaca.' + (kecil ? '' : ' Coba foto yang lebih tajam dan tidak silau.')]);
+  if (hasil.terbaca < 3) p.push(['awas', 'Tulisan di kartu tidak terbaca.' + (kecil || hasil.buram ? '' : ' Coba foto lain yang lebih jelas.')]);
   if (kecil) p.push(['awas', `Kartu di foto ini hanya selebar ${hasil.lebar} piksel, sedangkan supaya terbaca perlu sekitar ${hasil.lebar_min}. Foto lagi dari jarak lebih dekat.`]);
+  if (hasil.buram && !kecil) p.push(['awas', 'Tulisannya kurang tajam. Tahan kamera diam dan ketuk kartunya supaya fokus, lalu foto lagi.']);
+  if (hasil.silau) p.push(['awas', 'Ada silau di atas tulisan. Miringkan sedikit kartunya atau pindah dari bawah lampu.']);
   if (!hasil.ketemu) p.push(['awas', 'Tepi kartu tidak ditemukan, jadi seluruh foto yang dibaca.']);
   if (hasil.jumlah > 1) p.push(['', `Ada ${hasil.jumlah} kartu di foto. Yang dibaca kartu paling besar.`]);
   const cek = hasil.isi.filter(i => i.cek).length;
@@ -114,7 +116,7 @@ function pesan() {
   $('pesan').replaceChildren(...p.map(([kelas, t]) => Object.assign(document.createElement('p'), { className: kelas, textContent: t })));
 }
 
-const LEBAR = ['nik', 'nama', 'tempat_tgl_lahir', 'alamat', 'provinsi', 'agama', 'pekerjaan'];
+const LEBAR = ['nik', 'nama', 'tempat_tgl_lahir', 'alamat', 'pekerjaan', 'berlaku_hingga'];
 function baris(i, n) {
   const d = document.createElement('div'), label = document.createElement('label'), input = document.createElement(i.pilihan ? 'select' : 'input');
   d.className = ['isi', i.kunci === 'nik' && 'nik', LEBAR.includes(i.kunci) && 'lebar', i.cek && 'cek'].filter(Boolean).join(' ');

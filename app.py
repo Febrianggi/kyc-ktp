@@ -39,7 +39,7 @@ def _baca(data, putar):
     return dict(
         kartu="data:image/jpeg;base64," + base64.b64encode(kartu).decode(), ukuran_kartu=[ktp.W, ktp.H], ukuran_foto=asli,
         sudut=(h["sudut"] * skala).round(1).tolist(), ketemu=h["ketemu"], jumlah=h["jumlah"], arah=h["arah"],
-        miring=round(h["miring"]), lebar=round(h["lebar"] * skala), lebar_min=ktp.LEBAR_MIN, terbaca=h["label"],
+        miring=round(h["miring"]), lebar=round(h["lebar"] * skala), lebar_min=ktp.LEBAR_MIN, buram=h["tajam"] < ktp.TAJAM_MIN, silau=h["silau"] > .05, terbaca=h["label"],
         isi=[dict(kunci=k, label=ktp.LABEL[k], nilai=v.get("nilai", ""), cek=v.get("cek", ""), cocok=v.get("cocok"), pilihan=ktp.PILIHAN.get(k),
                   kotak=[float(x) for x in v["kotak"]] if v.get("kotak") else None)
              for k in ktp.URUTAN for v in [h["isi"].get(k, {})]])
