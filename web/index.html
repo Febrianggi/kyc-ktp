@@ -1,27 +1,29 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Baca KTP</title>
+<title>ID Card Reader</title>
+<meta name="description" content="Turn a photo of an Indonesian ID card (KTP) into a filled form. The app straightens the card and reads 14 fields that you can check and correct.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="gaya.css">
 </head>
 <body>
 <header>
-  <strong>Baca KTP</strong>
-  <button type="button" id="tema" class="tautan">Mode terang</button>
+  <strong>ID Card Reader</strong>
+  <button type="button" id="tema" class="tautan">Light mode</button>
 </header>
 
 <main>
   <section id="awal" aria-labelledby="judul">
     <div class="ajakan">
-      <h1 id="judul">Foto miring?<br><span>Tetap terbaca.</span></h1>
-      <p>Kartunya dicari, diputar sampai tegak, lalu 14 isiannya terisi dan bisa kamu betulkan.</p>
-      <p>Foto dibaca di komputer ini dan tidak disimpan.</p>
+      <h1 id="judul">ID Card Reader</h1>
+      <p>Turn a photo of an Indonesian ID card (KTP) into a filled form. The app finds the card, straightens it, and reads 14 fields, from the NIK and name to the address and expiry date.</p>
+      <p>Most unclear readings are marked. Check the form against the card, correct it where needed, then copy the result or download it as CSV.</p>
+      <p>Photos are read on this computer and are not saved.</p>
       <div class="aksi">
-        <button type="button" class="utama" id="pilih">Pilih foto KTP</button>
-        <button type="button" class="biasa" id="contoh">Coba kartu contoh</button>
+        <button type="button" class="utama" id="pilih">Choose a KTP photo</button>
+        <button type="button" class="biasa" id="contoh">Try the sample card</button>
       </div>
       <p class="galat" id="galat" role="alert" hidden></p>
     </div>
@@ -30,7 +32,7 @@
     <div class="panggung" id="taruh">
       <div class="peraga" id="peraga" aria-hidden="true">
         <div class="putaran">
-          <div class="kartu">
+          <div class="kartu" lang="id">
             <b>KARTU CONTOH</b>
             <dl><dt>NIK</dt><dd>0000000101900001</dd><dt>Nama</dt><dd>WARGA CONTOH</dd><dt>Tgl Lahir</dt><dd>01-01-1990</dd><dt>Alamat</dt><dd>JL. CONTOH NO. 12</dd><dt>Agama</dt><dd>ISLAM</dd><dt>Pekerjaan</dt><dd>PELAJAR</dd></dl>
             <i>FOTO<br>CONTOH</i>
@@ -39,35 +41,35 @@
           <span class="siku"></span>
         </div>
       </div>
-      <img id="intip" alt="Foto yang sedang dibaca" hidden>
+      <img id="intip" alt="Photo being read" hidden>
       <span class="pindai" id="sinar" hidden></span>
-      <p id="status" aria-live="polite">Taruh foto di sini, atau tempel dengan Ctrl+V</p>
+      <p id="status" aria-live="polite">Drop a photo here, or paste it with Ctrl+V</p>
     </div>
     <input type="file" id="berkas" accept="image/jpeg,image/png,image/webp" hidden>
   </section>
 
-  <section id="hasil" tabindex="-1" hidden aria-label="Hasil bacaan">
+  <section id="hasil" tabindex="-1" hidden aria-label="Reading result">
     <div class="gambar">
-      <div class="pilihan" role="group" aria-label="Gambar yang ditampilkan">
-        <button type="button" id="lihat-lurus" aria-pressed="true">Yang dibaca OCR</button>
-        <button type="button" id="lihat-asli" aria-pressed="false">Foto asli</button>
+      <div class="pilihan" role="group" aria-label="Image shown">
+        <button type="button" id="lihat-lurus" aria-pressed="true">Read by OCR</button>
+        <button type="button" id="lihat-asli" aria-pressed="false">Original photo</button>
       </div>
       <div class="layar" id="layar">
-        <img id="asli" alt="Foto asli dengan tepi kartu ditandai">
+        <img id="asli" alt="Original photo with the card edges marked">
         <svg id="tepi" aria-hidden="true"></svg>
-        <div id="lurus"><img id="gambar" alt="Kartu yang sudah diluruskan"><svg id="tanda" aria-hidden="true"></svg></div>
+        <div id="lurus"><img id="gambar" alt="Straightened card"><svg id="tanda" aria-hidden="true"></svg></div>
       </div>
       <p id="ket"></p>
-      <button type="button" class="biasa" id="balik">Masih terbalik, putar 180°</button>
+      <button type="button" class="biasa" id="balik">Still upside down, rotate 180°</button>
     </div>
     <form id="isian" autocomplete="off">
       <p class="galat" id="galat2" role="alert" hidden></p>
       <div id="pesan" role="status"></div>
       <div id="baris"></div>
       <div class="aksi">
-        <button type="submit" class="utama">Salin semua</button>
-        <button type="button" class="biasa" id="csv">Unduh CSV</button>
-        <button type="button" class="biasa" id="ulang">Baca foto lain</button>
+        <button type="submit" class="utama">Copy all</button>
+        <button type="button" class="biasa" id="csv">Download CSV</button>
+        <button type="button" class="biasa" id="ulang">Read another photo</button>
       </div>
       <p id="kabar" role="status"></p>
     </form>

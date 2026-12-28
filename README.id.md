@@ -1,8 +1,8 @@
-# Baca KTP: Segmentasi, Pelurusan, dan OCR
+# ID Card Reader: Segmentasi, Pelurusan, dan OCR KTP
 
 [English](README.md)
 
-Aplikasi lokal yang menemukan KTP di foto, meluruskannya, menentukan mana sisi atas, lalu mengisi 14 isian yang bisa dibetulkan.
+Aplikasi lokal yang menemukan KTP di foto, meluruskannya, menentukan mana sisi atas, lalu mengisi 14 isian yang bisa dibetulkan. Antarmukanya berbahasa Inggris, sedangkan nilai isian tetap seperti tulisan di kartu.
 
 ## Temuan utama
 Diuji pada kartu contoh fiktif (13 isian, satu foto per kondisi, lebar kartu 900 piksel kecuali disebut lain, spasi dan tanda baca diabaikan):
@@ -30,15 +30,15 @@ Buka http://localhost:8000. Saat pertama dijalankan, EasyOCR mengunduh modelnya.
 Tes: `python -m unittest`
 
 ## Membaca hasilnya
-- **Yang dibaca OCR** menampilkan kartu yang sudah diluruskan. **Foto asli** menampilkan letak kartu yang ditemukan.
+- **Read by OCR** menampilkan kartu yang sudah diluruskan. **Original photo** menampilkan letak kartu yang ditemukan.
 - Klik tulisan di kartu untuk membuka isiannya.
 - Isian berbingkai merah perlu dicek dengan kartunya.
 - Golongan darah, jenis kelamin, agama, status perkawinan, dan kewarganegaraan hanya bisa diisi dari daftar. Golongan darah diisi `-` kalau tidak ada huruf di kartunya.
 - Garis miring di alamat yang terbaca sebagai huruf (`BLOK BL8`) dikembalikan menjadi `BLOK B/8` dan ditandai untuk dicek.
 - Kecamatan dan kelurahan dipadankan dengan pasangan resmi yang paling mirip di daftar wilayah, dengan awalan NIK sebagai petunjuk. Kalau tidak ada yang cukup mirip, bacaan aslinya dipakai.
 - Aplikasi memberi tahu kalau kartunya terlalu kecil, tulisannya kurang tajam, atau ada silau.
-- **NIK cocok** berarti NIK 16 angka dan sesuai dengan tanggal lahir serta jenis kelamin. Ini bukan bukti bahwa KTP-nya asli.
-- **Masih terbalik, putar 180°** membaca ulang dengan arah sebaliknya.
+- **The NIK matches the birth date and sex** berarti NIK 16 angka dan sesuai dengan tanggal lahir serta jenis kelamin. Ini bukan bukti bahwa KTP-nya asli.
+- **Still upside down, rotate 180°** membaca ulang dengan arah sebaliknya.
 
 ## Batasan
 - Tabel di atas memakai kartu simulasi dengan huruf cetak rapi. Akurasi pada KTP asli belum diukur.

@@ -1,8 +1,8 @@
-# Indonesian ID Card (KTP) Reader: Segmentation, Rectification, and OCR
+# ID Card Reader: Indonesian KTP Segmentation, Rectification, and OCR
 
 [Bahasa Indonesia](README.id.md)
 
-A local app that finds a KTP in a photo, straightens it, works out which side is up, and fills in 14 editable fields. The interface is in Indonesian.
+A local app that finds a KTP in a photo, straightens it, works out which side is up, and fills in 14 editable fields. The interface is in English; field values stay as printed on the card.
 
 ## Key findings
 Tested on a fictional sample card (13 fields, one photo per condition, card 900 pixels wide unless stated, spaces and punctuation ignored):
@@ -30,15 +30,15 @@ Open http://localhost:8000. EasyOCR downloads its models on the first run. For a
 Tests: `python -m unittest`
 
 ## Reading the result
-- **Yang dibaca OCR** shows the straightened card. **Foto asli** shows where the card was found.
+- **Read by OCR** shows the straightened card. **Original photo** shows where the card was found.
 - Click text on the card to open its field.
 - Fields with a red border need checking against the card.
 - Blood type, sex, religion, marital status, and nationality can only be filled from a list. Blood type is `-` when the card shows no letter.
 - A slash in the address that was read as a letter (`BLOK BL8`) is restored to `BLOK B/8` and flagged for checking.
 - District and village are matched to the closest official pair in the region list, using the NIK prefix as a hint. If nothing is close enough, the original reading is kept.
 - The app says when the card is too small, the print is not sharp enough, or there is glare.
-- **NIK cocok** means the NIK has 16 digits and agrees with the birth date and sex. It does not prove that the card is genuine.
-- **Masih terbalik, putar 180°** reads the card again the other way up.
+- **The NIK matches the birth date and sex** means the NIK has 16 digits and agrees with the birth date and sex. It does not prove that the card is genuine.
+- **Still upside down, rotate 180°** reads the card again the other way up.
 
 ## Limitations
 - The table uses a simulated card with clean print. Accuracy on real cards has not been measured.

@@ -35,7 +35,7 @@ button:disabled, button:disabled:hover { background: var(--panggung); color: var
 /* Halaman awal */
 #awal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; min-height: calc(100vh - 9rem) }
 h1 { font: 700 clamp(2.9rem, 6.4vw, 5.6rem)/.98 Familjen, sans-serif; letter-spacing: -.035em; margin: 0 0 1.5rem }
-h1 span { color: var(--biru) }
+body:has(#awal:not([hidden])) header strong { visibility: hidden }      /* namanya sudah jadi judul besar di halaman awal */
 .ajakan p { max-width: 30rem; margin: 0 0 .75rem; color: var(--redup) }
 .ajakan .aksi { margin-top: 2rem }
 .galat { margin: 1.25rem 0 0; color: var(--awas); font-weight: 700 }

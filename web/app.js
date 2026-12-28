@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
-const AJAKAN = matchMedia('(pointer: coarse)').matches ? 'Ketuk untuk memilih foto' : 'Taruh foto di sini, atau tempel dengan Ctrl+V';
+const AJAKAN = matchMedia('(pointer: coarse)').matches ? 'Tap to choose a photo' : 'Drop a photo here, or paste it with Ctrl+V';
 const tenang = matchMedia('(prefers-reduced-motion: reduce)');
 let foto, alamatFoto, hasil, kerja = false, disunting = false, gerak;
 
@@ -16,8 +16,8 @@ function sibuk(ya) {                     // proses baca terlihat di panggung awa
   $('layar').classList.toggle('baca', ya);
   $('intip').hidden = $('sinar').hidden = !ya;
   $('peraga').hidden = ya;
-  $('status').textContent = ya ? 'Mencari kartu dan membaca tulisannya' : AJAKAN;
-  $('kabar').textContent = ya ? 'Membaca ulang kartu' : '';
+  $('status').textContent = ya ? 'Finding the card and reading its text' : AJAKAN;
+  $('kabar').textContent = ya ? 'Reading the card again' : '';
   for (const e of document.querySelectorAll('#pilih, #contoh, #balik, #isian :is(button, input, select)')) e.disabled = ya;
 }
 
@@ -30,24 +30,24 @@ function gagal(pesan) {                  // kalau sudah ada hasil, hasil dan sun
 async function baca(blob, putar) {
   if (kerja) return;
   $('galat').hidden = $('galat2').hidden = true;
-  if (blob.size > 15 * 1024 * 1024) return gagal('Foto lebih dari 15 MB. Perkecil dulu, lalu coba lagi.');
-  if (disunting && !confirm('Isian yang sudah kamu betulkan akan diganti hasil baru. Lanjutkan?')) return;
+  if (blob.size > 15 * 1024 * 1024) return gagal('The photo is larger than 15 MB. Make it smaller, then try again.');
+  if (disunting && !confirm('The fields you corrected will be replaced by the new result. Continue?')) return;
   const alamat = blob === foto ? alamatFoto : URL.createObjectURL(blob), dariTombol = document.activeElement;
   $('intip').src = alamat;
   sibuk(true);
   let berhasil = false;
-  const jeda = setTimeout(() => $('status').textContent = 'Masih membaca. Tanpa kartu grafis bisa belasan detik.', 6000);
+  const jeda = setTimeout(() => $('status').textContent = 'Still reading. Without a graphics card this can take more than ten seconds.', 6000);
   try {
     const r = await fetch('/baca' + (putar == null ? '' : '?putar=' + putar), { method: 'POST', body: blob });
     const isi = await r.json().catch(() => ({}));
-    if (!r.ok) return gagal(typeof isi.detail === 'string' ? isi.detail : 'Foto gagal dibaca. Lihat pesan di terminal, lalu coba lagi.');
+    if (!r.ok) return gagal(typeof isi.detail === 'string' ? isi.detail : 'The photo could not be read. Check the message in the terminal, then try again.');
     if (alamat !== alamatFoto) { URL.revokeObjectURL(alamatFoto); foto = blob; alamatFoto = alamat; }
     hasil = isi;
     disunting = false;
     berhasil = true;
     await tampilkan();
   } catch {
-    gagal('Aplikasinya tidak menjawab. Pastikan jendela terminal "python app.py" masih berjalan.');
+    gagal('The app is not responding. Make sure the "python app.py" terminal window is still running.');
   } finally {
     clearTimeout(jeda);
     sibuk(false);
@@ -102,16 +102,16 @@ function matriks(w, h, [[x0, y0], [x1, y1], [x2, y2], [x3, y3]]) {
 
 function pesan() {
   const p = [], kecil = hasil.lebar < hasil.lebar_min;
-  if (hasil.terbaca < 3) p.push(['awas', 'Tulisan di kartu tidak terbaca.' + (kecil || hasil.buram ? '' : ' Coba foto lain yang lebih jelas.')]);
-  if (kecil) p.push(['awas', `Kartu di foto ini hanya selebar ${hasil.lebar} piksel, sedangkan supaya terbaca perlu sekitar ${hasil.lebar_min}. Foto lagi dari jarak lebih dekat.`]);
-  if (hasil.buram && !kecil) p.push(['awas', 'Tulisannya kurang tajam. Tahan kamera diam dan ketuk kartunya supaya fokus, lalu foto lagi.']);
-  if (hasil.silau) p.push(['awas', 'Ada silau di atas tulisan. Miringkan sedikit kartunya atau pindah dari bawah lampu.']);
-  if (!hasil.ketemu) p.push(['awas', 'Tepi kartu tidak ditemukan, jadi seluruh foto yang dibaca.']);
-  if (hasil.jumlah > 1) p.push(['', `Ada ${hasil.jumlah} kartu di foto. Yang dibaca kartu paling besar.`]);
+  if (hasil.terbaca < 3) p.push(['awas', 'The text on the card could not be read.' + (kecil || hasil.buram ? '' : ' Try a clearer photo.')]);
+  if (kecil) p.push(['awas', `The card is only ${hasil.lebar} pixels wide in this photo and needs about ${hasil.lebar_min} to be readable. Take the photo again from closer up.`]);
+  if (hasil.buram && !kecil) p.push(['awas', 'The text is not sharp enough. Hold the camera still, tap the card to focus, then take the photo again.']);
+  if (hasil.silau) p.push(['awas', 'There is glare on the text. Tilt the card slightly or move away from the light.']);
+  if (!hasil.ketemu) p.push(['awas', 'The card edges were not found, so the whole photo was read.']);
+  if (hasil.jumlah > 1) p.push(['', `There are ${hasil.jumlah} cards in the photo. The largest one was read.`]);
   const cek = hasil.isi.filter(i => i.cek).length;
   if (hasil.terbaca >= 3) {
-    if (cek) p.push(['', `${cek} isian perlu dicek dengan kartunya.`]);
-    if (hasil.isi.find(i => i.kunci === 'nik').cocok) p.push(['cocok', 'NIK cocok dengan tanggal lahir dan jenis kelamin.']);
+    if (cek) p.push(['', `${cek} ${cek === 1 ? 'field needs' : 'fields need'} checking against the card.`]);
+    if (hasil.isi.find(i => i.kunci === 'nik').cocok) p.push(['cocok', 'The NIK matches the birth date and sex.']);
   }
   $('pesan').replaceChildren(...p.map(([kelas, t]) => Object.assign(document.createElement('p'), { className: kelas, textContent: t })));
 }
@@ -122,8 +122,8 @@ function baris(i, n) {
   d.className = ['isi', i.kunci === 'nik' && 'nik', LEBAR.includes(i.kunci) && 'lebar', i.cek && 'cek'].filter(Boolean).join(' ');
   d.style.animationDelay = (tenang.matches ? 0 : 900 + n * 45) + 'ms';
   Object.assign(label, { htmlFor: i.kunci, textContent: i.label });
-  if (i.pilihan) input.append(new Option('Pilih', ''), ...i.pilihan.map(p => new Option(p === '-' ? '- (tidak diisi di kartu)' : p, p)));
-  else Object.assign(input, { placeholder: 'Tidak terbaca', spellcheck: false });
+  if (i.pilihan) input.append(new Option('Select', ''), ...i.pilihan.map(p => new Option(p === '-' ? '- (blank on the card)' : p, p)));
+  else Object.assign(input, { placeholder: 'Not readable', spellcheck: false });
   Object.assign(input, { id: i.kunci, value: i.nilai });
   if (i.kunci === 'nik') input.inputMode = 'numeric';
   d.append(label, input);
@@ -171,8 +171,8 @@ function lihat(lurus) {
     tepi.append(p);
   }
   const m = Math.abs(hasil.miring);
-  $('ket').textContent = !lurus ? (hasil.ketemu ? 'Garis merah menandai kartu yang ditemukan.' : 'Tepi kartu tidak ditemukan di foto ini.')
-    : (m > 2 ? `Diputar ${m}° supaya tegak. ` : 'Kartu sudah tegak di foto asli. ') + 'Klik tulisan di kartu untuk membuka isiannya.';
+  $('ket').textContent = !lurus ? (hasil.ketemu ? 'The red outline marks the card that was found.' : 'The card edges were not found in this photo.')
+    : (m > 2 ? `Rotated ${m}° to stand upright. ` : 'The card was already upright in the photo. ') + 'Click text on the card to open its field.';
 }
 
 const aman = t => /^\s*[=+\-@]/.test(t) && t !== '-' ? "'" + t : t;       // jangan sampai dibaca sebagai rumus
@@ -183,7 +183,7 @@ function unduhCsv() {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([teks], { type: 'text/csv' })), download: 'ktp.csv' });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  $('kabar').textContent = 'CSV terunduh.';
+  $('kabar').textContent = 'CSV downloaded.';
 }
 
 $('pilih').onclick = $('taruh').onclick = () => { if (!kerja) $('berkas').click(); };
@@ -191,7 +191,7 @@ $('berkas').onchange = e => { const f = e.target.files[0]; e.target.value = ''; 
 $('contoh').onclick = async () => {
   let b;
   try { b = await (await fetch('/contoh.jpg')).blob(); }
-  catch { return gagal('Aplikasinya tidak menjawab. Pastikan jendela terminal "python app.py" masih berjalan.'); }
+  catch { return gagal('The app is not responding. Make sure the "python app.py" terminal window is still running.'); }
   baca(b);
 };
 $('lihat-lurus').onclick = () => lihat(true);
@@ -199,7 +199,7 @@ $('lihat-asli').onclick = () => lihat(false);
 $('balik').onclick = () => baca(foto, (hasil.arah + 180) % 360);
 $('csv').onclick = unduhCsv;
 $('ulang').onclick = () => {
-  if (disunting && !confirm('Isian yang sudah kamu betulkan akan hilang. Lanjutkan?')) return;
+  if (disunting && !confirm('The fields you corrected will be lost. Continue?')) return;
   disunting = false;
   tampil('awal');
   $('pilih').focus();
@@ -208,13 +208,13 @@ $('isian').onsubmit = async e => {
   e.preventDefault();
   try {
     await navigator.clipboard.writeText(hasil.isi.map(i => `${i.label}: ${i.nilai}`).join('\n'));
-    $('kabar').textContent = 'Semua isian tersalin.';
-  } catch { $('kabar').textContent = 'Peramban menolak menyalin. Pakai Unduh CSV.'; }
+    $('kabar').textContent = 'All fields copied.';
+  } catch { $('kabar').textContent = 'The browser blocked copying. Use Download CSV instead.'; }
 };
 
 $('status').textContent = AJAKAN;
 let dalam = 0;                          // foto bisa ditaruh di mana saja di halaman
-addEventListener('dragenter', e => { e.preventDefault(); dalam++; if (!kerja) { $('taruh').classList.add('siap'); $('status').textContent = 'Lepaskan foto di sini'; } });
+addEventListener('dragenter', e => { e.preventDefault(); dalam++; if (!kerja) { $('taruh').classList.add('siap'); $('status').textContent = 'Release the photo here'; } });
 addEventListener('dragleave', () => { if (--dalam <= 0) { dalam = 0; $('taruh').classList.remove('siap'); if (!kerja) $('status').textContent = AJAKAN; } });
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => {
@@ -226,7 +226,7 @@ addEventListener('paste', e => { const f = e.clipboardData.files[0]; if (f) baca
 
 function tema(gelap) {
   document.documentElement.style.colorScheme = gelap ? 'dark' : 'light';
-  $('tema').textContent = gelap ? 'Mode terang' : 'Mode gelap';
+  $('tema').textContent = gelap ? 'Light mode' : 'Dark mode';
 }
 let gelap = true;
 try { gelap = localStorage.tema !== 'terang'; } catch {}

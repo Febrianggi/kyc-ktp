@@ -26,10 +26,10 @@ pembaca, kunci = ktp.Pembaca(), threading.Lock()
 def _baca(data, putar):
     try:
         img = Image.open(io.BytesIO(data), formats=["JPEG", "PNG", "WEBP"])
-        if img.width * img.height > 60_000_000: raise HTTPException(413, "Ukuran gambar lebih dari 60 megapiksel. Perkecil dulu, lalu coba lagi.")
+        if img.width * img.height > 60_000_000: raise HTTPException(413, "The image is larger than 60 megapixels. Make it smaller, then try again.")
         img = ImageOps.exif_transpose(img).convert("RGB")                  # ikuti arah kamera ponsel
     except (OSError, ValueError, SyntaxError):
-        raise HTTPException(415, "File ini bukan gambar yang bisa dibuka. Pakai JPG, PNG, atau WEBP.")
+        raise HTTPException(415, "This file is not an image that can be opened. Use JPG, PNG, or WEBP.")
     asli = img.size
     img.thumbnail((2400, 2400))
     skala = asli[0] / img.width
@@ -47,11 +47,11 @@ def _baca(data, putar):
 
 @app.post("/baca")
 async def baca(request: Request, putar: int | None = None):
-    if putar not in (None, 0, 90, 180, 270): raise HTTPException(422, "Putaran tidak dikenal.")
+    if putar not in (None, 0, 90, 180, 270): raise HTTPException(422, "Unknown rotation.")
     data = b""
     async for potong in request.stream():
         data += potong
-        if len(data) > BATAS: raise HTTPException(413, "Foto lebih dari 15 MB. Perkecil dulu, lalu coba lagi.")
+        if len(data) > BATAS: raise HTTPException(413, "The photo is larger than 15 MB. Make it smaller, then try again.")
     return await run_in_threadpool(_baca, data, putar)
 
 

@@ -24,7 +24,10 @@ BARIS = [("nik", "NIK", .188), ("nama", "Nama", .262), ("tempat_tgl_lahir", "Tem
          ("kel_desa", "Kel/Desa", .495), ("kecamatan", "Kecamatan", .542), ("agama", "Agama", .588),
          ("status_perkawinan", "Status Perkawinan", .634), ("pekerjaan", "Pekerjaan", .681),
          ("kewarganegaraan", "Kewarganegaraan", .727), ("berlaku_hingga", "Berlaku Hingga", .787)]
-LABEL = {"gol_darah": "Gol. Darah", **{k: l for k, l, _ in BARIS}}
+# label di layar dan CSV. Label di BARIS tetap bahasa Indonesia karena dicocokkan dengan tulisan di kartu
+LABEL = {"nik": "NIK", "nama": "Name", "tempat_tgl_lahir": "Place and date of birth", "jenis_kelamin": "Sex", "gol_darah": "Blood type",
+         "alamat": "Address", "rt_rw": "RT/RW", "kel_desa": "Village (Kel/Desa)", "kecamatan": "District (Kecamatan)", "agama": "Religion",
+         "status_perkawinan": "Marital status", "kewarganegaraan": "Nationality", "pekerjaan": "Occupation", "berlaku_hingga": "Valid until"}
 URUTAN = ["nik", "nama", "tempat_tgl_lahir", "jenis_kelamin", "gol_darah", "alamat", "rt_rw", "kel_desa", "kecamatan", "agama",
           "status_perkawinan", "kewarganegaraan", "pekerjaan", "berlaku_hingga"]
 BAKU = {"agama": ["ISLAM", "KRISTEN", "KATHOLIK", "KATOLIK", "HINDU", "BUDDHA", "BUDHA", "KONGHUCU",
@@ -120,9 +123,9 @@ class Pembaca:
             teks, yakin = self.sebaris(kartu, [kiri - a, y0 - 4, min(max([kanan, *rhesus]) + b * W, .672 * W), y1 + 5], "ABO80-+")
             m = re.search(r"(AB|A|B|O)([+-]?)", re.sub(r"(.)\1+", r"\1", teks.replace(" ", "").translate(MIRIP_GOL)))
             if m: suara[m[0] if rhesus else m[1]] += yakin / 3
-        if not suara: return dict(nilai="", yakin=0, kotak=kotak, cek="Tidak terbaca, pilih dari daftar")
+        if not suara: return dict(nilai="", yakin=0, kotak=kotak, cek="Not readable, select from the list")
         nilai = max(suara, key=suara.get)
-        return dict(nilai=nilai, yakin=suara[nilai], kotak=kotak, cek="" if suara[nilai] > .6 else "Kurang jelas, cocokkan dengan kartu")
+        return dict(nilai=nilai, yakin=suara[nilai], kotak=kotak, cek="" if suara[nilai] > .6 else "Unclear, compare with the card")
 
     # 3. Semua langkah ------------------------------------------------------
     def baca(self, img, putar=None):
@@ -161,7 +164,7 @@ class Pembaca:
             lama = isi["nik"]["nilai"]
             if len(angka) == 16 or len(lama) != 16:
                 nilai, cek = _rapikan("nik", angka or lama)
-                isi["nik"].update(nilai=nilai, yakin=yakin, cek=cek or (f"Bacaan lain: {lama}" if len(lama) == 16 and lama != nilai else ""))
+                isi["nik"].update(nilai=nilai, yakin=yakin, cek=cek or (f"Other reading: {lama}" if len(lama) == 16 and lama != nilai else ""))
         if "rt_rw" in isi and (isi["rt_rw"]["cek"] or isi["rt_rw"]["yakin"] < .6):
             x0, y0, x1, y1 = isi["rt_rw"]["kotak"]
             teks, yakin = self.sebaris(kartu, [x0 - 6, y0 - 3, x1 + 8, y1 + 3], "0123456789/")
@@ -188,7 +191,7 @@ class Pembaca:
             setuju = lambda v: sum(_mirip(padat(v["nilai"]), padat(u["nilai"])) for u in calon) + .5 * v["yakin"]
             pilih = max((v for v in calon if v["nilai"]), key=setuju, default=isi[k])
             beda = all(padat(u["nilai"]) != padat(pilih["nilai"]) for u in calon if u is not pilih)
-            isi[k].update(nilai=pilih["nilai"], yakin=pilih["yakin"], cek=pilih["cek"] or ("Tulisannya kurang jelas" if beda and pilih["yakin"] < .6 else ""))
+            isi[k].update(nilai=pilih["nilai"], yakin=pilih["yakin"], cek=pilih["cek"] or ("The text is unclear" if beda and pilih["yakin"] < .6 else ""))
         _wilayah(isi)
         s = terbaik["sudut"]
         lebar = min(_panjang(s[0], s[1]), _panjang(s[3], s[2]))
@@ -329,9 +332,9 @@ def _uraikan(baris, cocok):
 
 def _rapikan(k, v):
     """Kembalikan (nilai, catatan). Catatan kosong berarti tidak ada alasan untuk ragu."""
-    aneh = "Bentuknya tidak sesuai"
+    aneh = "Unexpected format"
     if k == "nik":
-        v = re.sub(r"\D", "", v.translate(MIRIP_ANGKA)); return v, "" if len(v) == 16 else f"Terbaca {len(v)} angka, seharusnya 16"
+        v = re.sub(r"\D", "", v.translate(MIRIP_ANGKA)); return v, "" if len(v) == 16 else f"Read {len(v)} digits, should be 16"
     if k == "rt_rw":
         m = re.fullmatch(r"([\dOQDILZSGB]{3})[^\dOQDZSGB]?([\dOQDILZSGB]{3})", v.replace(" ", ""))     # garis miringnya boleh hilang
         return ("/".join(m.groups()).translate(MIRIP_ANGKA), "") if m else (v, aneh)
@@ -347,19 +350,19 @@ def _rapikan(k, v):
         b = re.sub(r"(?<=\d)L(?=[IVX]+\b)", "/", b)           # 7LI -> 7/I
         b = re.sub(r"\b(BLOK|BLK)(\.?\s*[A-Z]{1,2})[IL](?=\d)", r"\1\2/", b)               # BLOK BL8 -> BLOK B/8
         b = re.sub(r"(?<=[/ ])(?=[IVX]*L)[IVXL]{2,}\b", lambda m: m[0].replace("L", "I"), b)      # 1/LL -> 1/II
-        if b != v: return b, f"Terbaca {v}, tanda / atau angka romawi diperkirakan"
-        return v, "Mungkin ada tanda / di sini, cocokkan dengan kartu" if re.search(r"\d[IL]{2,}\b|\b[IL]{2,}\d", v) else ""
+        if b != v: return b, f"Read as {v}, the slash or Roman numeral is a guess"
+        return v, "There may be a slash here, compare with the card" if re.search(r"\d[IL]{2,}\b|\b[IL]{2,}\d", v) else ""
     if k == "berlaku_hingga" and (m := re.search(r"(\d{2})\W*(\d{2})\W*(\d{4})", v)):
         t = "-".join(m.groups()); return t, "" if _tanggal(t) else aneh
     if k in BAKU or k == "pekerjaan":
         rapat = lambda t: re.sub(r"[^A-Z]", "", t)
         skor, b = max((_mirip(rapat(v), rapat(b)) if rapat(v) else 0, b) for b in BAKU.get(k, PEKERJAAN))
         if skor == 1 or v.replace("I", "/") == b.replace("I", "/"): return b, ""
-        if k == "pekerjaan": return (b, f"Dibetulkan dari {v}") if skor > .9 else (v, "")
-        if skor >= .45: return b, "" if skor >= .75 and k != "status_perkawinan" else f"Terbaca {v}, cocokkan dengan kartu"
-        return ("" if k in PILIHAN else v), f"Terbaca {v}. " + ("Pilih dari daftar" if k in PILIHAN else aneh)
+        if k == "pekerjaan": return (b, f"Corrected from {v}") if skor > .9 else (v, "")
+        if skor >= .45: return b, "" if skor >= .75 and k != "status_perkawinan" else f"Read as {v}, compare with the card"
+        return ("" if k in PILIHAN else v), f"Read as {v}. " + ("Select from the list" if k in PILIHAN else aneh)
     if k == "nama": v = re.sub(r"(?<=\b[A-Z]),", ".", v)
-    return v, "Nama biasanya tidak memuat angka" if k == "nama" and re.search(r"\d", v) else ""
+    return v, "Names do not usually contain digits" if k == "nama" and re.search(r"\d", v) else ""
 
 
 def _daftar_wilayah():
@@ -401,13 +404,13 @@ def _periksa(isi):
     """Pastikan tiap isian yang meragukan punya alasan. NIK memuat tanggal lahir, tanggal ditambah 40 untuk perempuan."""
     for k in URUTAN:
         v = isi.setdefault(k, dict(nilai="", yakin=0, kotak=None))
-        if not v["nilai"]: v["cek"] = v.get("cek") or "Tidak terbaca"
-        else: v["cek"] = v.get("cek") or ("Tulisannya kurang jelas" if v["yakin"] < .4 and v["nilai"] not in BAKU.get(k, PEKERJAAN) else "")
+        if not v["nilai"]: v["cek"] = v.get("cek") or "Not readable"
+        else: v["cek"] = v.get("cek") or ("The text is unclear" if v["yakin"] < .4 and v["nilai"] not in BAKU.get(k, PEKERJAAN) else "")
     for k in ("kel_desa", "kecamatan"): isi[k]["cek"] = ""       # diisi apa adanya sesuai bacaan
     nik, t = isi["nik"], _tanggal(isi["tempat_tgl_lahir"]["nilai"][-10:])
     jk = isi["jenis_kelamin"]["nilai"]
     if len(nik["nilai"]) == 16 and t and jk:
         cocok = nik["nilai"][6:12] == f"{t.day + 40 * (jk == 'PEREMPUAN'):02d}{t:%m%y}"
         nik["cocok"] = cocok and not nik["cek"]
-        if not cocok: nik["cek"] = "Tidak cocok dengan tanggal lahir atau jenis kelamin"
+        if not cocok: nik["cek"] = "Does not match the birth date or sex"
     return isi
