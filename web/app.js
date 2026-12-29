@@ -2,6 +2,7 @@ const $ = id => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
 const AJAKAN = matchMedia('(pointer: coarse)').matches ? 'Tap to choose a photo' : 'Drop a photo here, or paste it with Ctrl+V';
 const tenang = matchMedia('(prefers-reduced-motion: reduce)');
+const WEB = location.pathname.includes('/web/');      // dibuka sebagai situs statis: dibaca di browser (pekerja.js). Lewat app.py: dibaca server lokal
 let foto, alamatFoto, hasil, kerja = false, disunting = false, gerak;
 
 function tampil(bagian) {
@@ -27,6 +28,32 @@ function gagal(pesan) {                  // kalau sudah ada hasil, hasil dan sun
   g.hidden = false;
 }
 
+let pekerja;
+async function bacaDiBrowser(blob, putar) {
+  const data = await blob.arrayBuffer();
+  pekerja ??= new Worker('pekerja.js');
+  return new Promise((beres, batal) => {
+    const putus = t => { pekerja.terminate(); pekerja = null; batal(t); };      // percobaan berikutnya mulai dari awal
+    pekerja.onerror = () => putus('The reader could not start in this browser. Update the browser, then try again.');
+    pekerja.onmessage = ({ data: d }) => {
+      if (d.kabar) $(hasil && !$('hasil').hidden ? 'kabar' : 'status').textContent = d.kabar;
+      else if (d.rusak) putus(d.rusak);
+      else if (d.galat) batal(d.galat);
+      else beres(d.hasil);
+    };
+    pekerja.postMessage({ data, putar }, [data]);
+  });
+}
+
+async function bacaDiServer(blob, putar) {
+  let r;
+  try { r = await fetch('/baca' + (putar == null ? '' : '?putar=' + putar), { method: 'POST', body: blob }); }
+  catch { throw 'The app is not responding. Make sure the "python app.py" terminal window is still running.'; }
+  const isi = await r.json().catch(() => ({}));
+  if (!r.ok) throw typeof isi.detail === 'string' ? isi.detail : 'The photo could not be read. Check the message in the terminal, then try again.';
+  return isi;
+}
+
 async function baca(blob, putar) {
   if (kerja) return;
   $('galat').hidden = $('galat2').hidden = true;
@@ -36,18 +63,17 @@ async function baca(blob, putar) {
   $('intip').src = alamat;
   sibuk(true);
   let berhasil = false;
-  const jeda = setTimeout(() => $('status').textContent = 'Still reading. Without a graphics card this can take more than ten seconds.', 6000);
+  const jeda = WEB ? 0 : setTimeout(() => $('status').textContent = 'Still reading. Without a graphics card this can take more than ten seconds.', 6000);
   try {
-    const r = await fetch('/baca' + (putar == null ? '' : '?putar=' + putar), { method: 'POST', body: blob });
-    const isi = await r.json().catch(() => ({}));
-    if (!r.ok) return gagal(typeof isi.detail === 'string' ? isi.detail : 'The photo could not be read. Check the message in the terminal, then try again.');
+    const isi = await (WEB ? bacaDiBrowser : bacaDiServer)(blob, putar);
     if (alamat !== alamatFoto) { URL.revokeObjectURL(alamatFoto); foto = blob; alamatFoto = alamat; }
     hasil = isi;
     disunting = false;
     berhasil = true;
     await tampilkan();
-  } catch {
-    gagal('The app is not responding. Make sure the "python app.py" terminal window is still running.');
+  } catch (e) {
+    if (typeof e !== 'string') console.error(e);
+    gagal(typeof e === 'string' ? e : 'The photo could not be read. Reload the page, then try again.');
   } finally {
     clearTimeout(jeda);
     sibuk(false);
@@ -103,7 +129,7 @@ function matriks(w, h, [[x0, y0], [x1, y1], [x2, y2], [x3, y3]]) {
 function pesan() {
   const p = [], kecil = hasil.lebar < hasil.lebar_min;
   if (hasil.terbaca < 3) p.push(['awas', 'The text on the card could not be read.' + (kecil || hasil.buram ? '' : ' Try a clearer photo.')]);
-  if (kecil) p.push(['awas', `The card is only ${hasil.lebar} pixels wide in this photo and needs about ${hasil.lebar_min} to be readable. Take the photo again from closer up.`]);
+  if (kecil) p.push(['awas', `The card is only ${hasil.lebar} pixels wide in this photo and needs about ${hasil.lebar_min} to be read reliably. Take the photo again from closer up.`]);
   if (hasil.buram && !kecil) p.push(['awas', 'The text is not sharp enough. Hold the camera still, tap the card to focus, then take the photo again.']);
   if (hasil.silau) p.push(['awas', 'There is glare on the text. Tilt the card slightly or move away from the light.']);
   if (!hasil.ketemu) p.push(['awas', 'The card edges were not found, so the whole photo was read.']);
@@ -190,8 +216,8 @@ $('pilih').onclick = $('taruh').onclick = () => { if (!kerja) $('berkas').click(
 $('berkas').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) baca(f); };
 $('contoh').onclick = async () => {
   let b;
-  try { b = await (await fetch('/contoh.jpg')).blob(); }
-  catch { return gagal('The app is not responding. Make sure the "python app.py" terminal window is still running.'); }
+  try { b = await (await fetch('contoh.jpg')).blob(); }
+  catch { return gagal(WEB ? 'The sample card could not be downloaded. Check your internet connection, then try again.' : 'The app is not responding. Make sure the "python app.py" terminal window is still running.'); }
   baca(b);
 };
 $('lihat-lurus').onclick = () => lihat(true);

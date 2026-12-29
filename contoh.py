@@ -1,6 +1,8 @@
 """Kartu contoh fiktif untuk demo dan tes. Bukan tiruan KTP: tanpa lambang, tanpa foto, NIK nol."""
-import cv2, numpy as np
-from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+import ktp
 
 ISI = [("NIK", "0000000101900001"), ("Nama", "WARGA CONTOH"), ("Tempat/Tgl Lahir", "BANDUNG, 01-01-1990"),
        ("Jenis Kelamin", "LAKI-LAKI"), ("Alamat", "JL. CONTOH NO. 12"), ("RT/RW", "003/004"),
@@ -40,14 +42,16 @@ def foto(sudut=0, lebar_kartu=900, miring=0.0, benih=0, **isian):
     """Simulasikan foto: kartu diputar `sudut` derajat di atas meja. `lebar_kartu` dalam piksel."""
     r = np.random.default_rng(benih); k = kartu(**isian); h, w = k.shape[:2]
     sisi = 1400
-    meja = cv2.resize(r.integers(70, 130, (7, 7, 1), np.uint8), (sisi, sisi), interpolation=cv2.INTER_CUBIC)
-    meja = np.clip(meja[..., None] * np.array([1.0, .82, .66]) + r.normal(0, 4, (sisi, sisi, 1)), 0, 255)
+    meja = np.asarray(Image.fromarray(r.integers(70, 130, (7, 7), np.uint8)).resize((sisi, sisi), Image.BICUBIC))[..., None]
+    meja = np.clip(meja * np.array([1.0, .82, .66]) + r.normal(0, 4, (sisi, sisi, 1)), 0, 255)
     a, s = np.deg2rad(sudut), lebar_kartu / w
-    p = np.array([[-w, -h], [w, -h], [w, h], [-w, h]]) / 2 * s
+    kecil = Image.fromarray(k).resize((round(w * s), round(h * s)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(.4)); w, h = kecil.size
+    p = np.array([[-w, -h], [w, -h], [w, h], [-w, h]]) / 2
     p = p @ np.array([[np.cos(a), np.sin(a)], [-np.sin(a), np.cos(a)]]) + sisi / 2
     p += r.uniform(-1, 1, (4, 2)) * miring * lebar_kartu
-    M = cv2.getPerspectiveTransform(np.float32([[0, 0], [w, 0], [w, h], [0, h]]), np.float32(p))
-    m = cv2.warpPerspective(np.ones((h, w), np.float32), M, (sisi, sisi), flags=cv2.INTER_AREA)[..., None]
-    f = meja * (1 - m) + cv2.warpPerspective(cv2.GaussianBlur(k, (0, 0), max(.1, .45 / s)), M, (sisi, sisi)) * m
+    m = ktp._perspektif(p, [(0, 0), (w, 0), (w, h), (0, h)]).ravel()[:8]            # dari foto ke kartu
+    ubah = lambda g: np.asarray(g.transform((sisi, sisi), Image.PERSPECTIVE, m, Image.BICUBIC), float)
+    t = ubah(Image.new("L", (w, h), 255))[..., None] / 255
+    f = meja * (1 - t) + ubah(kecil) * t
     f = f * np.linspace(.82, 1.06, sisi)[None, :, None] + r.normal(0, 3, f.shape)
     return np.clip(f, 0, 255).astype(np.uint8)

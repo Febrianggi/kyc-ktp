@@ -1,5 +1,5 @@
-torch
-torchvision
-easyocr
+numpy
+pillow
+onnxruntime
 fastapi
 uvicorn
