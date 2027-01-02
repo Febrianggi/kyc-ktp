@@ -15,6 +15,13 @@
   --merah: #c4262f;
   --awas: light-dark(#a51d27, #ffa6a6);
 }
+/* No grey side bar: pages still scroll by wheel, touch and keys. Only areas that scroll sideways keep a thin bar. */
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; } }
+html { scrollbar-width: none; }
+@media (pointer: fine) {
+  ::-webkit-scrollbar { width: 0; height: 6px; }
+  ::-webkit-scrollbar-thumb { border-radius: 3px; background: rgb(128 128 128 / .5); }
+}
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 body { margin: 0; min-height: 100vh; background: var(--latar); color: var(--tinta); font: 1.0625rem/1.5 Atkinson, system-ui, sans-serif; overflow-x: clip }
